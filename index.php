@@ -14,6 +14,7 @@
         <header>
             <h1>PassTransfer</h1>
             <p>Безопасная передача паролей и заметок через одноразовые ссылки</p>
+            <p style="color: white; background-color: red;">Для передачи постоянных паролей пользуйтесь специализированными парольными менеджерами !!!</p>
         </header>
 
         <main>
@@ -30,9 +31,9 @@
                 <div class="expiration-selector">
                     <label for="expiration">Время жизни заметки:</label>
                     <select id="expiration">
-                        <option value="600">10 минут</option>
                         <option value="3600">1 час</option>
                         <option value="86400">1 день</option>
+                        <option value="600">10 минут</option>
                     </select>
                 </div>
 

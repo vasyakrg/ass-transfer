@@ -174,6 +174,39 @@ function clearEditor() {
 	editor.focus();
 }
 
+// Share to social platform
+function shareToSocialPlatform(platform) {
+	const urlInput = document.getElementById('generatedLink');
+	if (!urlInput) return;
+
+	const url = urlInput.value;
+	const text = 'Вам отправлена заметка через PassTransfer';
+	const encodedUrl = encodeURIComponent(url);
+	const encodedText = encodeURIComponent(text);
+
+	let shareUrl = '';
+
+	switch (platform) {
+		case 'telegram':
+			shareUrl = `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`;
+			break;
+		case 'whatsapp':
+			shareUrl = `https://wa.me/?text=${encodedText}%20${encodedUrl}`;
+			break;
+		case 'email':
+			shareUrl = `mailto:?subject=${encodedText}&body=${encodedText}%0A%0A${encodedUrl}`;
+			break;
+		default:
+			showNotification('Неподдерживаемая платформа', 'error');
+			return;
+	}
+
+	if (shareUrl) {
+		window.open(shareUrl, '_blank');
+		showNotification(`Открываю ${platform.charAt(0).toUpperCase() + platform.slice(1)}...`, 'info');
+	}
+}
+
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', function () {
 	initEditor();
@@ -190,4 +223,13 @@ document.addEventListener('DOMContentLoaded', function () {
 	if (clearBtn) clearBtn.addEventListener('click', clearEditor);
 	if (copyBtn) copyBtn.addEventListener('click', copyUrl);
 	if (shareBtn) shareBtn.addEventListener('click', shareNote);
+
+	// Add event listeners for social share buttons
+	const shareOptions = document.querySelectorAll('.share-option');
+	shareOptions.forEach(button => {
+		button.addEventListener('click', () => {
+			const platform = button.getAttribute('data-platform');
+			shareToSocialPlatform(platform);
+		});
+	});
 });
