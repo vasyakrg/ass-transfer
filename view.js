@@ -36,6 +36,33 @@ function copyContent() {
 	copyTextToClipboard(content);
 }
 
+function renderNoteFiles(files) {
+	const container = document.getElementById('noteFilesContainer');
+	const list = document.getElementById('noteFilesList');
+	if (!container || !list) return;
+
+	list.innerHTML = '';
+	if (!files || files.length === 0) {
+		container.style.display = 'none';
+		return;
+	}
+
+	files.forEach(file => {
+		const item = document.createElement('li');
+		item.className = 'file-item';
+
+		const link = document.createElement('a');
+		link.className = 'file-download';
+		link.href = file.url;
+		link.setAttribute('download', file.filename);
+		link.textContent = `${file.filename} (${formatFileSize(Number(file.size))})`;
+
+		item.appendChild(link);
+		list.appendChild(item);
+	});
+	container.style.display = 'block';
+}
+
 // Format time remaining
 function formatTimeRemaining(seconds) {
 	if (seconds <= 0) return 'Истекло';
@@ -157,14 +184,27 @@ async function openNote() {
 			// Show note content
 			document.getElementById('noteContainer').style.display = 'block';
 
-			// Initialize editor with content
-			initEditor(data.note.content, data.note.language);
+			const content = data.note.content || '';
+			const files = data.note.files || [];
+			renderNoteFiles(files);
 
-			// Update language display
+			const editorWrapper = document.getElementById('noteEditorWrapper');
+			const copyNoteBtn = document.getElementById('copyNoteBtn');
 			const languageDisplay = document.getElementById('noteLanguage');
-			if (languageDisplay) {
-				const languageName = getLanguageName(data.note.language);
-				languageDisplay.textContent = languageName;
+
+			if (content !== '') {
+				// Initialize editor with content
+				initEditor(content, data.note.language);
+
+				// Update language display
+				if (languageDisplay) {
+					const languageName = getLanguageName(data.note.language);
+					languageDisplay.textContent = languageName;
+				}
+			} else {
+				if (editorWrapper) editorWrapper.style.display = 'none';
+				if (copyNoteBtn) copyNoteBtn.style.display = 'none';
+				if (languageDisplay) languageDisplay.style.display = 'none';
 			}
 
 			// Update date display

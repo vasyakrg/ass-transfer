@@ -29,7 +29,7 @@ services:
       - MYSQL_USER=passuser
       - MYSQL_PASSWORD=passuser
       - MYSQL_ROOT_PASSWORD=passroot
-    command: --default-authentication-plugin=mysql_native_password
+    command: --default-authentication-plugin=mysql_native_password --max-allowed-packet=64M
     networks:
       pass-transfer-network:
 

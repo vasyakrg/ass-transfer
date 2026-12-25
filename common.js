@@ -2,6 +2,16 @@
 let editor;
 let currentLanguage = 'auto';
 
+// File transfer limits (must match config.php)
+const MAX_FILE_SIZE = 25 * 1024 * 1024;
+const MAX_FILES = 5;
+
+function formatFileSize(bytes) {
+	if (bytes < 1024) return `${bytes} Б`;
+	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} КБ`;
+	return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+}
+
 // Language detection patterns by file header
 const languagePatterns = {
 	'php': /^<\?php/,

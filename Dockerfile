@@ -37,6 +37,9 @@ RUN echo '<Directory /var/www/html>\n\
 # Set working directory
 WORKDIR /var/www/html
 
+# Upload limits for up to 5 files of 25 MB each
+COPY php.ini /usr/local/etc/php/conf.d/pass-transfer.ini
+
 # CodeMirror dependencies are already included in assets/codemirror/
 
 

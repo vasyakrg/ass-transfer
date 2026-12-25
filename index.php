@@ -41,6 +41,12 @@
                     <textarea id="editor" placeholder="Введите ваш текст, пароль или код здесь..."></textarea>
                 </div>
 
+                <div class="file-upload">
+                    <label for="fileInput">Файлы (до 5 файлов, до 25 МБ каждый):</label>
+                    <input type="file" id="fileInput" multiple>
+                    <ul id="fileList" class="file-list"></ul>
+                </div>
+
                 <div class="actions">
                     <button id="saveBtn" class="btn btn-primary">Создать ссылку</button>
                     <button id="clearBtn" class="btn btn-secondary">Очистить</button>

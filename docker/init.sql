@@ -13,7 +13,20 @@ CREATE TABLE IF NOT EXISTS notes (
     language VARCHAR(20) DEFAULT 'text',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     expires_at TIMESTAMP NULL,
-    is_used BOOLEAN DEFAULT FALSE
+    is_used BOOLEAN DEFAULT FALSE,
+    download_token VARCHAR(64) NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS note_files (
+    id VARCHAR(32) PRIMARY KEY,
+    note_id VARCHAR(32) NOT NULL,
+    filename VARCHAR(255) NOT NULL,
+    mime_type VARCHAR(100) NOT NULL,
+    size BIGINT UNSIGNED NOT NULL,
+    data LONGBLOB NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_note_files_note_id (note_id),
+    CONSTRAINT fk_note_files_note FOREIGN KEY (note_id) REFERENCES notes (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- Create indexes for better performance

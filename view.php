@@ -37,8 +37,13 @@ $noteId = isset($_GET['id']) ? $_GET['id'] : '';
                     <span id="noteDate" class="date-badge"></span>
                 </div>
 
-                <div class="editor-wrapper">
+                <div id="noteEditorWrapper" class="editor-wrapper">
                     <textarea id="noteEditor" readonly></textarea>
+                </div>
+
+                <div id="noteFilesContainer" class="note-files" style="display: none;">
+                    <h4>Прикреплённые файлы</h4>
+                    <ul id="noteFilesList" class="file-list"></ul>
                 </div>
 
                 <div class="actions">

@@ -1,0 +1,66 @@
+# Основные команды проекта PassTransfer.
+#
+#   task          # список задач
+#   task up       # собрать и поднять приложение с БД
+#   task logs     # логи всех сервисов
+#   task check    # проверить синтаксис PHP и JavaScript
+
+version: '3'
+
+silent: true
+set: [pipefail]
+
+tasks:
+  default:
+    desc: 'Показать список задач'
+    aliases: [help]
+    cmds:
+      - task --list-all
+
+  up:
+    desc: 'Собрать и запустить приложение и БД'
+    cmds:
+      - docker compose up -d --build
+
+  down:
+    desc: 'Остановить контейнеры'
+    cmds:
+      - docker compose down
+
+  down:clean:
+    desc: 'Остановить контейнеры и удалить том БД'
+    cmds:
+      - docker compose down -v
+
+  restart:
+    desc: 'Перезапустить приложение'
+    cmds:
+      - docker compose restart app
+
+  logs:
+    desc: 'Показать логи всех сервисов (Ctrl+C для выхода)'
+    cmds:
+      - docker compose logs -f
+
+  ps:
+    desc: 'Показать статус контейнеров'
+    cmds:
+      - docker compose ps
+
+  build:
+    desc: 'Собрать Docker-образ приложения'
+    cmds:
+      - docker compose build
+
+  check:
+    desc: 'Проверить синтаксис PHP и JavaScript'
+    cmds:
+      - |
+        for f in *.php; do php -l "$f"; done
+      - |
+        for f in common.js script.js view.js; do node --check "$f"; done
+
+  helm:lint:
+    desc: 'Проверить Helm chart'
+    cmds:
+      - helm lint helm

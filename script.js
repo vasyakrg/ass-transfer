@@ -1,6 +1,62 @@
 // CodeMirror 5 initialization with auto-detection
 // Common variables and functions are imported from common.js
 
+let selectedFiles = [];
+
+function renderSelectedFiles() {
+	const list = document.getElementById('fileList');
+	if (!list) return;
+
+	list.innerHTML = '';
+	selectedFiles.forEach((file, index) => {
+		const item = document.createElement('li');
+		item.className = 'file-item';
+
+		const name = document.createElement('span');
+		name.className = 'file-name';
+		name.textContent = `${file.name} (${formatFileSize(file.size)})`;
+
+		const removeBtn = document.createElement('button');
+		removeBtn.type = 'button';
+		removeBtn.className = 'file-remove';
+		removeBtn.textContent = 'Удалить';
+		removeBtn.addEventListener('click', () => {
+			selectedFiles.splice(index, 1);
+			renderSelectedFiles();
+		});
+
+		item.appendChild(name);
+		item.appendChild(removeBtn);
+		list.appendChild(item);
+	});
+}
+
+function addSelectedFiles(fileList) {
+	const incoming = Array.from(fileList || []);
+	if (incoming.length === 0) return;
+
+	if (selectedFiles.length + incoming.length > MAX_FILES) {
+		showNotification(`Можно прикрепить не более ${MAX_FILES} файлов`, 'warning');
+		return;
+	}
+
+	const tooBig = incoming.find(file => file.size > MAX_FILE_SIZE);
+	if (tooBig) {
+		showNotification(`Файл "${tooBig.name}" превышает 25 МБ`, 'warning');
+		return;
+	}
+
+	selectedFiles.push(...incoming);
+	renderSelectedFiles();
+}
+
+function clearSelectedFiles() {
+	selectedFiles = [];
+	const fileInput = document.getElementById('fileInput');
+	if (fileInput) fileInput.value = '';
+	renderSelectedFiles();
+}
+
 // Initialize CodeMirror 5 editor
 function initEditor() {
 	const textarea = document.getElementById('editor');
@@ -74,24 +130,46 @@ async function createNote() {
 	const language = languageSelect ? languageSelect.value : 'auto';
 	const expiration = expirationSelect ? parseInt(expirationSelect.value) : 0;
 
-	if (!content.trim()) {
-		showNotification('Пожалуйста, введите содержимое заметки', 'warning');
+	if (!content.trim() && selectedFiles.length === 0) {
+		showNotification('Пожалуйста, введите содержимое заметки или прикрепите файл', 'warning');
 		return;
 	}
 
+	const saveBtn = document.getElementById('saveBtn');
+	const saveBtnText = saveBtn ? saveBtn.textContent : '';
+	if (saveBtn) {
+		saveBtn.disabled = true;
+		saveBtn.textContent = 'Создание...';
+	}
+
 	try {
-		const response = await fetch('api.php', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({
-				action: 'create',
-				content: content,
-				language: language,
-				expiration: expiration
-			})
-		});
+		let response;
+		if (selectedFiles.length > 0) {
+			const formData = new FormData();
+			formData.append('action', 'create');
+			formData.append('content', content);
+			formData.append('language', language);
+			formData.append('expiration', expiration);
+			selectedFiles.forEach(file => formData.append('files[]', file, file.name));
+
+			response = await fetch('api.php', {
+				method: 'POST',
+				body: formData
+			});
+		} else {
+			response = await fetch('api.php', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({
+					action: 'create',
+					content: content,
+					language: language,
+					expiration: expiration
+				})
+			});
+		}
 
 		const data = await response.json();
 		debugLog('API Response:', data);
@@ -106,6 +184,7 @@ async function createNote() {
 
 			// Clear editor
 			editor.setValue('');
+			clearSelectedFiles();
 
 			// Reset language to auto
 			if (languageSelect) languageSelect.value = 'auto';
@@ -117,6 +196,11 @@ async function createNote() {
 	} catch (error) {
 		debugLog('Error:', error);
 		showNotification('Ошибка при создании заметки', 'error');
+	} finally {
+		if (saveBtn) {
+			saveBtn.disabled = false;
+			saveBtn.textContent = saveBtnText;
+		}
 	}
 }
 
@@ -159,6 +243,7 @@ function shareNote() {
 function clearEditor() {
 	// Clear editor content
 	editor.setValue('');
+	clearSelectedFiles();
 
 	// Reset language to auto
 	const languageSelect = document.getElementById('language');
@@ -217,8 +302,13 @@ document.addEventListener('DOMContentLoaded', function () {
 	const clearBtn = document.getElementById('clearBtn');
 	const copyBtn = document.getElementById('copyBtn');
 	const shareBtn = document.getElementById('shareBtn');
+	const fileInput = document.getElementById('fileInput');
 
 	if (languageSelect) languageSelect.addEventListener('change', onLanguageChange);
+	if (fileInput) fileInput.addEventListener('change', () => {
+		addSelectedFiles(fileInput.files);
+		fileInput.value = '';
+	});
 	if (saveBtn) saveBtn.addEventListener('click', createNote);
 	if (clearBtn) clearBtn.addEventListener('click', clearEditor);
 	if (copyBtn) copyBtn.addEventListener('click', copyUrl);

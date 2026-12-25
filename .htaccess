@@ -18,7 +18,7 @@ Header always set Referrer-Policy "strict-origin-when-cross-origin"
 </FilesMatch>
 
 # Prevent access to sensitive files
-<FilesMatch "^(config\.php|database\.php|\.env|\.git)">
+<FilesMatch "^(config\.php|database\.php|php\.ini|\.env|\.git)">
     Order allow,deny
     Deny from all
 </FilesMatch>
